@@ -1,0 +1,411 @@
+\documentclass[10pt,twocolumn]{article}
+
+% use the oxycomps style file
+\usepackage{oxycomps}
+
+% usage: \fixme[comments describing issue]{text to be fixed}
+% define \fixme as not doing anything special
+\newcommand{\fixme}[2][]{#2}
+% overwrite it so it shows up as red
+\renewcommand{\fixme}[2][]{\textcolor{red}{#2}}
+% overwrite it again so related text shows as footnotes
+%\renewcommand{\fixme}[2][]{\textcolor{red}{#2\footnote{#1}}}
+
+% read references.bib for the bibtex data
+\bibliography{references}
+
+% include metadata in the generated pdf file
+\pdfinfo{
+    /Title (SIR Model: From Stochastic Model to Differential Model)
+    /Author (James Huh)
+}
+
+% set the title and author information
+\title{SIR Model: From Stochastic Model to Differential Model}
+\author{James Huh}
+\affiliation{Occidental College}
+\email{huhj@oxy.edu}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+Coronavirus disease (COVID-19) is one of the most recent and significant pandemics to have affected the world. It has impacted people's economy, education, mental health, and many other aspects. Likewise, there have been multiple historical pandemics, such as the Black Death, the 1817–1824 cholera pandemic, and the 1918–1920 influenza pandemic (commonly referred to as the Spanish flu). Hence, it is essential to understand the nature of pandemics to prevent or minimize their impact. However, because it is not feasible to conduct a real-life experiment on a pandemic, we introduce a simulation model to understand pandemic dynamics. This project specifically aims find the relationship and accuracy of stochastic agent-based simulation and differential model of epidemics.
+
+\section{Technical Background}
+
+\subsection{Numerical Approximation: Euler's Method}
+
+Most differential equations do not have solutions in elementary functions. That is, the solutions are not representable in polynomials, trigonometric, exponential, or logarithmic functions. Hence, mathematicians use numerical methods to approximate solutions to differential equations. Euler's method is a method for approximating solutions. Given a differential equation $dx/dt = f(x, t)$ and an initial condition $(x_0, t_0)$, it uses the following equation to approximate the solution.
+\begin{equation}
+    x(t + \Delta t) = \frac{dx}{dt} \Delta t + x(t),
+\end{equation}
+where $x(t_0) = x_0$.
+
+\section{Prior Work}
+
+\subsection{Kermack and McKendrick's SIR Model}
+
+The susceptible-infected-removed (SIR) model is a mathematical model that describes how populations move among different compartments. In this paper, the SIR model is used to describe the epidemiology of diseases with three compartments: susceptible, infected, and removed. The susceptible and infected compartments denote the populations susceptible to and infected with the disease, respectively. The removed compartment (sometimes referred to as the recovered compartment) comprises individuals who have either acquired immunity or died. 
+
+Kermack and McKendrick first proposed the SIR model and its mathematical analysis \cite{kermack1927contribution}. However, Kermack and McKendrick's model includes several major assumptions. First, the model assumes that the population is homogeneous. In other words, every individual in the population is identical and has an equal probability of infection. Second, an individual gains complete immunity after contracting the infection. In other words, an individual does not get twice or more. Third, an infected individual is not infectious at the time of infection. 
+
+Despite these assumptions, Kermack and McKendrick's model helps to understand the characteristics of epidemiology. Kermack and McKendrick rigorously analyze a special case of the SIR model with a constant rate of infection $\phi(\theta) = \beta$ and a constant rate of removal $\psi(\theta) = \gamma$, where $\theta$ is time and $\beta$ and $\gamma$ are constants. 
+
+In this case, Kermack and McKendrick's model consists of three coupled differential equations.
+
+\begin{equation}
+    \begin{split}
+        \frac{dS}{dt} & = - \beta S I \\
+        \frac{dI}{dt} & = \beta S I - \gamma I \\
+        \frac{dR}{dt} & = \gamma I
+    \end{split}
+\end{equation}
+where $S$ is the number of susceptible individual, $I$ is the number of infected individual, $R$ is number of removed individual, and $t$ is time. 
+
+After rigorous mathematical analysis, Kermack and McKendrick consider a threshold density of the population for an epidemic to be 
+\begin{equation}
+    N_0 = \frac {\gamma} {\beta}
+\end{equation}
+
+\subsection{Improved SIR (SEIR) Models}
+
+As Kermack and McKendrick note, their proposed models entail multiple assumptions. One assumption is that the infected individual becomes infectious immediately after infection. Although they assume the infected individual is not contagious at the time of infection, in a continuous model with an infinitesimal time step $dt$, the individual is infectious immediately after infection. However, this is not the case for most (and even all) diseases. Many diseases have a latency period (or incubation period), during which an individual is infected but is not yet capable of infecting others. For example, the Omicron variant of COVID-19 has a latency period of $3.42$ days \cite{wu2022incubation}. That is, after being exposed to or contracting the Omicron variant of COVID-19, an individual typically experiences symptoms and becomes infectious on average 3.42 days. 
+
+To account for disease latency, some models include a fourth compartment: the exposed compartment. Kenneth L. Cooke first introduced the exposed compartment to the original SIR model, now known as the SEIR model \cite{burke2024origins}. The exposed compartment describes individuals who are infected but not infectious; therefore, individuals in the exposed compartment do not infect other individuals \cite{becker2006using}. 
+
+\subsection{Complicated SIR Models: Van den Driessche and Watmough}
+Van den Driessche and Watmough have computed reproduction numbers for numerous models that are more complex than the standard SIR (or SEIR) model. They first introduce the regular SEIR model, which is described by the following equations,
+\begin{equation}
+    \begin{split}
+        \frac{dE}{dt} & = \beta_1 \frac{SI}{N} + \beta_2 \frac{TI}{N} - (d + v + r_1) + pr_2I \\
+        \frac{dI}{dt} & = vE - (d + r_2)I \\
+        \frac{dS}{dt} & = b(N) + dS - \beta_1 \frac{SI}{N} \\
+        \frac{dT}{dt} & = -dT + r_1E + qr_2I - \beta_2 \frac{TI}{N}
+    \end{split}
+\end{equation}
+where $E, I, S, T$ are the number of exposed, infected, susceptible, and treated populations, $d, v, r_1, r_2, \beta_1, \beta_2, p$ are constant parameters, and $b(N)$ is the birth rate. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.95\linewidth]{Figures/van SEIR.png}
+    \caption{SEIR Model \cite{van2002reproduction}}
+    \label{fig:SEIR}
+\end{figure}
+
+In addition, they introduce the multigroup model, the staged progression model, the multistrain model, and the vector-host model \cite{van2002reproduction}. The multigroup model has $m$ homogeneous compartments, rather than a single homogeneous group, as in the traditional SIR (SEIR) model. The model equations are 
+\begin{equation}
+    \begin{split}
+        \frac{dI_i}{dt} & = \sum_{j=1}^m \beta_{ij}(x)S_iI_j - (d_i + \gamma_i + \epsilon_i)I_i \\
+        \frac{dS_i}{dt} & = (1 - p_i)b_i - (d_i + \theta_i)S_i + \sigma_iR_i - \sum_{j=1}^m \beta_{ij}(x)S_iI_j \\
+        \frac{dR_i}{dt} & = p_ib_i + \gamma_iI_i + \theta_iS_i - (d_i + \sigma_i)R_i
+    \end{split}
+\end{equation}
+
+The staged progression model comprises $m$ infection-stage compartments, where the $I_i$ compartment transitions to $I_{i+1}$, excluding compartments representing removed (or recovered) individuals. The structure of the model is described in Figure \ref{fig:staged}.
+
+\begin{figure}[]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Figures/van staged.png}
+    \caption{Staged Progression Model \cite{van2002reproduction}}
+    \label{fig:staged}
+\end{figure}
+
+The staged progression model presented by Van den Driessche and Watmough uses the following set of equations to describe the infection dynamics. 
+\begin{equation}
+    \begin{split}
+        \frac{dI_1}{dt} & = \sum_{k=1}^{m-1} \beta_k \frac{SI_k}{N} - (v_1 + d_1)I_1 \\
+        \frac{dI_i}{dt} & = v_{i-1}I_{i-1} - (v_i + d_i)I_i \\
+        \frac{dI_m}{dt} & = v_{m-1}I_{m-1} - d_mI_m \\
+        \frac{dS}{dt} & = b - bS - \sum_{k = 1}^{m - 1} \beta_k \frac{SI_k}{N}
+    \end{split}
+\end{equation}
+where $2 \le i \le m - 1$ is the index for intermediate stages, $d_i$ is the death rate, and $1/v_i$ is the average which an individual spend in the $i$-th infective compartment.
+
+\subsection{Staged Progression: Hyman et al.}
+Hyman et al. use the staged progression (SP) model and the differential infectivity (DI) model to hypothesize the spread of HIV/AIDS disease, which is a sexually transmitted disease \cite{hyman1999differential}. The SP model, as described by Hyman et al., models infected individuals as sequentially progressing through a series of stages, each with a different infection rate. On the other hand, the infected individuals in the DI model move to a specific compartment until they are no longer capable of transmitting the disease. The parameters involved in the numerical simulation are presented in Table \ref{tab:parameters}. 
+
+\begin{table}[]
+    \centering
+    \caption{Baseline Parameters \cite{hyman1999differential}}
+    \begin{tabular}{l l}
+        \hline
+        \textit{Common parameters} & \\
+        Initial population size & $N = S(0)$ \\
+        & $\;\;\; + I_{\mathrm{tot}}(0)$ \\
+        Initial infected population & $I_{\mathrm{tot}}(0)$ \\
+        Natural death rate & $d$ \\
+        Sexually active removal rate & $\alpha$ \\
+        Total removal rate & $\mu = d + \alpha$ \\
+        Mean duration of infection $(\alpha = 0)$ & $\bar{\tau}$ \\
+        Partner acquisition rate & $r$ \\ 
+        Mean probability of transmission per contact & $z$ \\
+        Mean probability of transmission per partner & $\bar{\beta}$ \\
+        \\
+        \textit{DI parameters} & \\
+        Distribution by group upon infection & $p_i$ \\
+        Progress rates by group & $v_i$ \\
+        Relative infection rates & $\beta_i$ \\
+        Reproductive number & $\mathcal{R}_0$ \\
+        Scale factor & $b^D = \beta / c_{D}$ \\
+        \\
+        \textit{SP parameters} & \\
+        Progression rates by group & $\gamma_i$ \\
+        Relative infection rates & $\beta_i$ \\
+        Mean duration of infectivity & $\hat{\tau}^S$ \\
+        Reproductive number & $\mathcal{R}_0$ \\
+        Scale faction & $b^S = \beta / c_{S}$ \\
+        \hline
+    \end{tabular}
+    \label{tab:parameters}
+\end{table}
+
+\section{Methodology}
+
+The work in this paper involves capturing the parameters of the differential model from the stochastic agent-based simulation. 
+
+\subsection{Stochastic Agent-Based Simulation}
+
+Stochastic agent-based simulation is initialized with the following parameters: maximum speed and maximum acceleration for controlling random movement; initial population sizes for susceptible, infected, and recovered individuals; infection radius and infection function; recovery probability; and re-susceptibility probability.
+
+\subsubsection{Random Movement}
+A stochastic agent-based simulation model captures the behavior of a random-moving (particle-like) agent. The agents are restricted to moving within a 1-by-1 square region. Within the region, each agent is assigned a random velocity that changes according to the randomly assigned acceleration at each time step. A random acceleration is assigned instead of a random velocity to create a smooth random movement. The position of each agent is updated by using Euler's method on the following differential equation.
+\begin{align}
+    a(t + \Delta t) & = \mathrm{Rand}[-\frac{1}{2}a_{max}, \frac{1}{2}a_{max}) \\
+    v(t + \Delta t) & = a(t + \Delta t) \Delta t + v(t) \\
+    x(t + \Delta t) & = v(t + \Delta t) \Delta t + x(t),
+\end{align}
+where $a_{max}$ is the maximum acceleration assigned; $a(t)$, $v(t)$, and $x(t)$ are the acceleration, velocity, and position of the agent at time $t$, respectively; and $\Delta t$ is the time step. 
+
+\subsubsection{Infection}
+In addition to random movement, stochastic agent-based simulations classify each agent as either susceptible, infected, or recovered. The simulation is initialized with an initial population size of infected individuals and recovered individuals. As each agent moves randomly, it interacts with other agents within a certain distance. 
+
+At each time step, the distance between each infected agent and susceptible agent is calculated. If a susceptible agent is within the infection radius of the infected agent, the susceptible agent has a probability of infection according to the assigned probability distribution. For the scope of this paper, the probability distribution from a single agent is set to a Gaussian curve, where the function is 
+\begin{equation}
+    \mathrm{Pr}(x, y) = e^{-\big[(x-x_0)^2+(y-y_0)^2\big]/2R^2},
+\end{equation}
+where $x_0, y_0$ is the position of the infected individual and $R$ is the infection radius. 
+
+The susceptible agent, according to the probability distribution above, is infected or not. By the nature of a Gaussian distribution, an agent has a higher probability of infection when it is closer to an infected agent. 
+
+\subsubsection{Recovery}
+At each time step, the infected agent has a probability of recovering or acquiring immunity. The probability of recovery is a function of time. 
+\begin{equation}
+    \mathrm{Pr(Recovery)} = f_{\mathrm{recover}}(t).
+\end{equation}
+However, for this paper, the recovery probability is constant. 
+\begin{equation}
+    \mathrm{Pr(Recovery)} = C_{\mathrm{recover}}.
+\end{equation}
+
+\subsubsection{Re-susceptible}
+For the SIRS model, a recovered individual can lose their immunity. Hence, at each time step (as in the recovery process), the recovered agent has a probability of losing immunity or becoming re-susceptible. The probability of re-susceptibility is a function of time. 
+\begin{equation}
+    \mathrm{Pr(Resusceptible)} = f_{\mathrm{resus}}(t).
+\end{equation}
+Again, for this paper, the re-susceptibility probability is constant.
+\begin{equation}
+    \mathrm{Pr(Resusceptible)} = C_{\mathrm{resus}}.
+\end{equation}
+
+\subsubsection{Data Extraction}
+At each time step, the population sizes of susceptible, infected, and recovered individuals are recorded. 100 simulation runs with the same parameters but different random seeds are averaged. In Figure \ref{fig:data_extract}, the graph on the left shows an individual simulation run, and the graph on the right is the averaged value of 100 simulation runs. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/Data Extraction.png}
+    \caption{Data Extraction from 100 Simulation Runs}
+    \label{fig:data_extract}
+\end{figure}
+
+\subsection{Differential Equation Model}
+
+Kermack and McKendrick's differential model should be able to capture the behavior observed in the stochastic agent-based simulation to some extent. Hence, from the averaged extracted data, the values $\beta$ and $\gamma$ that minimize the mean squared error between the observed stochastic model and the differential are evaluated. In other words, from the observed data, the parameters $\beta$ and $\gamma$ that best describe the stochastic model in terms of the differential model are determined. 
+
+In Figure \ref{fig:parameter}, the colored lines represent the observed data, and the black lines represent the differential model. Although the two sets of lines do not fit exactly, the error between them is minimal. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/Differential Prediction.png}
+    \caption{Parameters $\beta$ and $\gamma$ Describing the Observed Data}
+    \label{fig:parameter}
+\end{figure}
+
+The mean squared error between two models is evaluated as follows.
+\begin{equation}
+    \begin{split}
+    \mathrm{MSE} = &\sum_{t=1}^T \big(S_d(t) - S_s(t)\big)^2 \\ 
+    &+ \big(I_d(t) - I_s(t)\big)^2 + \big(R_d(t) - R_s(t)\big)^2 ,
+\end{split}
+\end{equation}
+where $S_d, I_d$, and $R_d$ are the population size of differential model and $S_s, I_s$, and $R_s$ are the population size of stochastic agent-based simulation. 
+
+Then, this process is repeated 20 times for each parameter setting of the stochastic agent-based simulation, varying the infection distance, the recovery probability constant, and the re-susceptible probability constant.
+
+\section{Evaluation Metrics}
+The accuracy of the differential model is evaluated by two main metrics. The first metric is the standard deviation (or the spread) of differential parameters $\beta$ and $\gamma$. The smaller the standard deviation, the more likely the calculated parameters from one simulation are to capture the true parameter. The standard deviation is computed from 20 simulations with the same stochastic parameters, each yielding values of $\beta$ and $\gamma$. 
+
+The second metric is the mean squared error. As discussed in Section 4.2, the mean squared error is evaluated for each simulation set to determine the parameter values that minimize it. The mean squared error is computed from the 20 simulation sets, along with its standard deviation. The lower mean squared error indicates that the differential model better captures the stochastic model.
+
+\section{Results and Discussion}
+
+The following parameters of stochastic agent-based simulation are constant.
+\begin{itemize}
+    \item $T = 100$
+    \item $\Delta t = 0.01$
+    \item Speed Limit = 0.2
+    \item Acceleration Limit = 0.1
+    \item Total Population = 100
+    \item Initial Susceptible Population = 90
+    \item Initial Infected Population = 10
+    \item Initial Recovered Population = 0
+\end{itemize}
+
+\subsection{Infection Distance}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/InfectDist.png}
+    \caption{Infection Distance vs. Differential Model Parameters}
+    \label{fig:infectDist}
+
+    \includegraphics[width=0.9\linewidth]{Figures/InfectDist Log Scale.png}
+    \caption{Infection Distance vs. Differential Model Parameters in Log Scale}
+    \label{fig:logInfectDist}
+
+    \includegraphics[width=0.9\linewidth]{Figures/InfectDist MSE.png}
+    \caption{MSE for Varying Infection Radius}
+    \label{fig:MSE_infect}
+\end{figure}
+
+The infection distance $R$ varies while keeping the recovery probability constant at $p_r = 0.001$. The result is represented in Figure \ref{fig:infectDist}. As the infection distance increases, the $\gamma$ values stay constant, whereas the $\beta$ value increases in ``exponentially-like'' form. 
+
+To verify this observation, the graph is transformed into a log scale. If the parameter $\beta$ were to grow exponentially as 
+\begin{equation}
+    \beta(R) = Ae^{cR},
+\end{equation}
+then the log scale graph 
+\begin{equation}
+    \ln(\beta(R)) = \ln(A) + R
+\end{equation}
+would exhibit linear behavior. However, as shown in Figure \ref{fig:logInfectDist}, the right end of the graph does not exhibit a linear form, which suggests that $\beta$ does not grow exponentially, but faster. Also, both Figure \ref{fig:infectDist} and \ref{fig:logInfectDist} suggest that for low $R$ value, $\beta$ has a linear-like relationship with $R$.
+
+More importantly, the standard deviation denoted with the error bars for the $\beta$ parameter increases as $R$ increases (although the error bars for low $R$ are not visible due to the graph's scale). In addition, Figure \ref{fig:MSE_infect} shows increasing mean squared error values as $R$ increases, suggesting that the uncertainty or variability increases as the infection radius increases. 
+
+The increase in variability and error can be understood by mathematical analysis of the stochastic simulation. From the stochastic agent-based simulation model, we derive the total probability distribution of infection as follows.
+\begin{align}
+    \mathrm{Pr_{total}}(x,y) = 1 - \prod_{i=1}^n \big(1-f(x, y, i)\big),
+\end{align}
+where 
+\begin{equation}
+    f(x, y, i) = e^{-\big[(x-x_i)^2+(y-y_i)^2\big]/2R^2},
+\end{equation}
+and $(x_i, y_i) \in \{[0,1) \times [0, 1)\}$ is the position of the $i$-th infected individual, $n$ is the infected population size, and $R$ is the infection radius. 
+
+This probability distribution can be visualized in Figure \ref{fig:sampleInf}. As $R$ increases, the probability distribution under the rectangular boundary condition does not capture the entire Gaussian distribution. This introduces an error that the differential models cannot capture. However, a direct mathematical analysis of the infection probability is difficult to obtain, as it is subject to spatial restrictions and the random position of the infected individual. Instead, the average probability of infection as a function of infection radius $R$ and infected population size $n$ is numerically shown in Figure \ref{fig:RandN}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/infection_distance and N.png}
+    \caption{Average Infection Probability as a Function of $R$ and $n$}
+    \label{fig:RandN}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/SampleInfectionProb.png}
+    \caption{Example Infection Probability Distribution with $R = 0.1$ and $n = 5$}
+    \label{fig:sampleInf}
+\end{figure}
+
+\subsection{Recovery Constant}
+
+The recovery probability constant varies, whereas the infection distance is fixed at $R = 0.01$. The result is represented in Figure \ref{fig:removeCoef}. The result shows a linear relationship between the recovery constant and $\gamma$. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/Removal Coef Line.png}
+    \caption{Removal (Recovery) Constant vs. Differential Model Parameters}
+    \label{fig:removeCoef}
+\end{figure}
+
+This can be understood through mathematical analysis. At each time step, an infected agent has a constant probability of recovery. Therefore, the likelihood of recovery increases over time according to a geometric distribution, as follows.
+\begin{equation}
+    P(X = 1) = \binom{n}{1} p (1-p)^{n-1},
+\end{equation}
+where $n$ is the number of trials (or the number of time steps) and $p$ is the probability of recovery. 
+
+The expected value of $P(X = 1)$ is 
+\begin{equation}
+\begin{split}
+    E[P(X = 1)] & = \sum_{n = 1}^\infty np(1-p)^{n-1} \\
+    & = p \sum_{n=1}^\infty n(1-p)^{n-1} \\
+    & = p \sum_{n=1}^\infty -\frac{\partial}{\partial p} (1-p)^n \\
+    & = - p \frac{\partial}{\partial p} \sum_{n=1}^\infty (1-p)^n \\
+    & = - p \frac{\partial}{\partial p} \frac{1}{1 - (1-p)} \\
+    & = - p \frac{\partial}{\partial p} \frac{1}{p} \\
+    & = p \cdot \frac{1}{p^2} = \frac{1}{p}
+\end{split}
+\end{equation}
+Since $E[P(X=1)] = 1/\gamma$, we have $p$ is proportional to $\gamma$, which agrees with the result.
+
+Furthermore, the results show that as the recovery constant increases, the mean squared error decreases, as shown in Figure \ref{fig:removeMSE}. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/RemoveCoef MSE.png}
+    \caption{Recovery Constant and MSE}
+    \label{fig:removeMSE}
+\end{figure}
+
+\subsection{Accounting for Re-susceptible}
+
+With the re-susceptible constant set to 0.005, the simulation was rerun using the same procedures. Figure \ref{fig:resusInf} shows the relationship between differential parameters $\beta, \gamma$ and $\zeta$ and infection distance, where the differential equations are
+\begin{align}
+    \frac{dS}{dt} & = -\beta SI + \zeta R \\
+    \frac{dI}{dt} & = \beta SI - \gamma I \\
+    \frac{dR}{dt} & = \gamma I - \zeta R .
+\end{align}
+Figure \ref{fig:resusInfMSE} shows the mean squared error. Both graphs display similar trends to the result without re-susceptibility.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/ResusInfectDist.png}
+    \caption{Infection Distance vs. Differential Model Parameters (with Re-susceptible)}
+    \label{fig:resusInf}
+
+    \includegraphics[width=0.9\linewidth]{Figures/ResusInfectMSE.png}
+    \caption{Infection Distance and MSE (with Re-susceptible)}
+    \label{fig:resusInfMSE}
+\end{figure}
+
+Similarly, Figure \ref{fig:resusInf} shows a similar linear trend to the result without re-susceptibility in Figure \ref{fig:removeCoef}. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/ResusRemoveCoef.png}
+    \caption{Recovery Constant vs. Differential Model Parameters (with Re-susceptible)}
+    \label{fig:resusRem}
+
+    \includegraphics[width=0.9\linewidth]{Figures/resusRemoveCoefMSE.png}
+    \caption{Recovery Constant and MSE (with Re-susceptible)}
+    \label{fig:resusRemMSE}
+\end{figure}
+
+\section{Ethical Considerations}
+
+Unlike in other fields of computer science, there is little literature on ethical considerations in simulation. (There are some articles of using simulations as a tool of learning ethics, but not ethics in simulations.) One of the reasons may be, as {\"O}ren writes, that if the action does not have any implication on others and the environment, the responsibility for the action is not important \cite{oren2000responsibility}. Hence, if the simulation has no impact on others, ethical considerations are unnecessary. However, as {\"O}ren also writes, simulations are used as evidence for making policies and decisions, which significantly impacts the society and the environment \cite{oren2000responsibility}. As we are interested in more information, this project, when applied, has implications for epidemic policymaking, which may influence others and society. In addition, the analysis of informational entropy in the differential model may be extended beyond epidemics, which can have a greater societal impact. 
+
+The responsibility of a simulationist depends on the target audience \cite{oren2000responsibility}. When the audience is the public, simulationists must act consistently with the public interest and promote the improvement of human nature. When the audience is a client, the simulationist must be attuned to the client's interests and solve the problem efficiently and trustworthily. When the audience comprises colleagues, simulationists must be fair and supportive. When the audience is the self, simulationists must use simulation to enhance their skills and knowledge, and to deepen their understanding of the simulation problem. 
+
+As the audience for this project is the self and the public (specifically, members of the Occidental College community), it aims to reflect public interest, benefit human beings, and enhance my skills and knowledge. Given that the COVID-19 pandemic has affected all community members' educational experiences, the scope of this project is highly relevant to the public interest. Moreover, as the pandemic has had a profound economic, psychological, and societal impact, understanding it will benefit human society. Lastly, I view this project as a way of better understanding not only pandemic simulation, but a way to better understand all general simulation which is based on differential equations. (More about the specifics of code of ethics and conduct is well organized in SimEthics \cite{simethcis}.)
+
+\section{Conclusion}
+
+In conclusion, differential model well captures simple stochastic models of SIR and SIRS. However, the question still lies on more complex simulation models. The stochastic model presented in this paper has pure random motion, as if agents in the simulation are blindfolded. However, that is not the case in real life. People have routines, such as workplaces or schools. Each location has different population density, where cities are more densely populated. Diseases also spread through different media, such as water, food, etc. The next step for this project will be to investigate those features, specifically, non-airborne diseases. 
+
+\printbibliography
+
+\end{document}
